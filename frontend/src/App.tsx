@@ -19,7 +19,7 @@ console.log(" the api link is :- ", api);
 
 
 const App = () => {
-  const [themeState, setThemeState] = useState<string>("dark");
+  const [themeState, setThemeState] = useState<string>("light");
 
   useEffect(() => {
     
