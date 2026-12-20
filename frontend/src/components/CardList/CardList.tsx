@@ -1,6 +1,5 @@
-import React, { FormEvent } from "react";
+import { FormEvent } from "react";
 import { CompanySearch } from "../../company";
-import { v4 as uuidv4 } from "uuid";
 import Card from "../Card/Card";
 
 interface Props {
@@ -9,31 +8,17 @@ interface Props {
   onPortfolioCreate: (e: FormEvent<HTMLFormElement>) => void;
 }
 
-const CardList: React.FC<Props> = ({
-  searchResults = [],
-  onPortfolioCreate,
-  search,
-}: Props): JSX.Element => {
+const CardList = ({ searchResults = [], onPortfolioCreate }: Props) => {
+  if (!searchResults.length) return null;
   return (
-    <div>
-      {searchResults.length > 0 && search!.length !== 0 ? (
-        searchResults.map((result) => {
-          return (
-            <Card
-              id={result.symbol}
-              key={uuidv4()}
-              searchResult={result}
-              onPortfolioCreate={onPortfolioCreate}
-            />
-          );
-        })
-      ) : (
-        <p className="mb-3 text-gray-400 mt-3 text-xl font-semibold text-center md:text-xl">
-          Search the Company to add to your Portfolio
-        </p>
-      )}
-    </div>
+    <section className="results-section">
+      <h2 className="section-title">Search results</h2>
+      <div className="result-list">
+        {searchResults.map((result) => (
+          <Card id={result.symbol} key={result.symbol} searchResult={result} onPortfolioCreate={onPortfolioCreate} />
+        ))}
+      </div>
+    </section>
   );
 };
-
 export default CardList;

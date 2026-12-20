@@ -88,10 +88,9 @@ const CompanyProfile = () => {
 
       setCompanyData(value?.data[0]);
 
-      console.log("companyData", companyData);
     };
     getCompanyKeyRatios();
-  }, []);
+  }, [ticker]);
   return (
     <>
       {companyData ? (
@@ -101,7 +100,7 @@ const CompanyProfile = () => {
         </>
       ) : (
         <>
-          <Spinner /> hello 3
+          <Spinner />
         </>
       )}
 

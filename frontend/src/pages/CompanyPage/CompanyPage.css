@@ -1,0 +1,33 @@
+.company-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); align-items: start; gap: 1.5rem; padding-block: 1.75rem 3rem; }
+.company-sidebar { padding: .9rem; position: sticky; top: 1rem; }
+.mobile-section-picker { display: none; }
+.sidebar-heading { padding: .5rem .65rem .85rem; font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sidebar-links { display: flex; flex-direction: column; gap: .25rem; }
+.section-link { display: flex; align-items: center; gap: .7rem; padding: .8rem .7rem; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: .92rem; text-decoration: none; }
+.section-link:hover { background: var(--surface-alt); color: var(--text); }
+.section-link.active { background: var(--accent-soft); color: var(--accent); }
+.company-content, .company-outlet { min-width: 0; }
+.company-heading { margin-bottom: 1.2rem; }
+.company-heading h1 { margin: .35rem 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.metric-tile { padding: 1rem 1.15rem; min-width: 0; }
+.metric-label { color: var(--muted); font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
+.metric-value { margin-top: .35rem; font-size: 1.2rem; font-weight: 720; overflow-wrap: anywhere; }
+.company-description { margin-top: 1rem; padding: 1.25rem; }
+.company-description summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+.company-description p { margin-top: .65rem; line-height: 1.65; color: var(--muted); }
+.company-outlet { margin-top: 1rem; }
+@media (max-width: 900px) {
+  .company-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .company-sidebar { position: static; padding: .5rem; }
+  .sidebar-heading { display: none; }
+  .sidebar-links { display: none; }
+  .mobile-section-picker { display: flex; align-items: center; gap: .75rem; padding: .3rem .45rem; font-size: .8rem; font-weight: 650; color: var(--muted); }
+  .mobile-section-picker select { flex: 1; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: var(--surface-alt); font-weight: 650; font-size: .9rem; }
+}
+@media (max-width: 580px) {
+  .company-layout { padding-top: 1rem; }
+  .metric-grid { grid-template-columns: 1fr; gap: .55rem; }
+  .metric-tile { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .8rem 1rem; }
+  .metric-value { margin: 0; font-size: 1rem; text-align: right; }
+}

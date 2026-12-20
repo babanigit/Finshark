@@ -25,9 +25,9 @@ const DeletePortfolio = ({ onPortfolioDelete, portfolioValue }: Props) => {
         <input type="hidden" value={portfolioValue} name="portfolioValue" />
         <button
           type="submit"
-          className="block w-16 py-3 duration-200 border-2 rounded-lg bg-red-400 bg-opacity-50 hover:bg-red-400"
+          className="remove-action"
         >
-          X
+          Remove from portfolio
         </button>
       </form>
     </div>

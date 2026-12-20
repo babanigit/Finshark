@@ -34,13 +34,9 @@ const App = () => {
   return (
   
       <div
-      className="h-100"
-      style={{
-        minHeight: "100vh", // or height: "100vh"
-          backgroundColor: themes[themeState].body,
-          color: themes[themeState].text,
-          borderColor: themes[themeState].text,
-        }}
+      className="app-shell"
+      data-theme={themeState}
+
       >
         <ThemeProvider theme={themes[themeState]}>
           <SetThemeContext.Provider value={setThemeState}>

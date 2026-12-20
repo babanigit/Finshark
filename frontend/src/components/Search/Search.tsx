@@ -1,4 +1,5 @@
-import React, { ChangeEvent, SyntheticEvent } from "react";
+import { ChangeEvent, SyntheticEvent } from "react";
+import { MdSearch } from "react-icons/md";
 
 interface Props {
   onSearchSubmit: (e: SyntheticEvent) => void;
@@ -6,29 +7,16 @@ interface Props {
   handleSearchChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const Search: React.FC<Props> = ({
-  onSearchSubmit,
-  search,
-  handleSearchChange,
-}: Props): JSX.Element => {
-  return (
-    <section className="relative   ">
-      <div className="max-w-4xl mx-auto p-6 space-y-6">
-        <form
-          className="form relative flex flex-col w-full p-10 space-y-4  rounded-lg md:flex-row md:space-y-0 md:space-x-3"
-          onSubmit={onSearchSubmit}
-        >
-          <input
-            className="flex-1 p-3 border-2 rounded-lg focus:outline-none text-black "
-            id="search-input"
-            placeholder="Search companies"
-            value={search}
-            onChange={handleSearchChange}
-          ></input>
-        </form>
-      </div>
-    </section>
-  );
-};
-
+const Search = ({ onSearchSubmit, search, handleSearchChange }: Props) => (
+  <section className="search-intro panel">
+    <span className="eyebrow">RESEARCH WORKSPACE</span>
+    <h1 className="page-heading">Find a company</h1>
+    <p className="muted">Search by company name or ticker to explore financials and manage your portfolio.</p>
+    <form className="search-form" onSubmit={onSearchSubmit}>
+      <label className="sr-only" htmlFor="search-input">Company name or ticker</label>
+      <input id="search-input" placeholder="Company name or ticker" value={search ?? ""} onChange={handleSearchChange} />
+      <button type="submit" className="primary-action" disabled={!search?.trim()}><MdSearch size={20} /> Search</button>
+    </form>
+  </section>
+);
 export default Search;

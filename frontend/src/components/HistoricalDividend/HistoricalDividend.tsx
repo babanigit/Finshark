@@ -29,7 +29,7 @@ const HistoricalDividend = () => {
     };
     fetchHistoricalDividend();
 
-  }, []);
+  }, [ticker]);
   return (
     <>
       {dividend && dividend.length > 0 ? (

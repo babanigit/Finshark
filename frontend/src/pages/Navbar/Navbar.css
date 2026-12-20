@@ -1,0 +1,19 @@
+.site-header { position: relative; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-nav { display: flex; align-items: center; min-height: 72px; gap: 1.5rem; }
+.brand { display: inline-flex; align-items: center; gap: .7rem; font-size: 1.35rem; font-weight: 780; letter-spacing: -.045em; color: var(--text); text-decoration: none; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.nav-links { display: flex; align-items: center; gap: 1.35rem; margin-left: auto; }
+.nav-link { color: var(--muted); font-weight: 620; text-decoration: none; padding: .5rem 0; }
+.nav-link:hover, .nav-link.active { color: var(--accent); }
+.nav-user { color: var(--muted); font-size: .9rem; }
+.nav-tools { display: flex; gap: .5rem; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.icon-button:hover { background: var(--surface-alt); }
+.menu-toggle { display: none; }
+@media (max-width: 767px) {
+  .site-nav { min-height: 64px; justify-content: space-between; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); padding: 1rem; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); align-items: stretch; gap: .5rem; }
+  .nav-links.is-open { display: flex; flex-direction: column; }
+  .nav-link, .nav-user { padding: .7rem .4rem; }
+  .menu-toggle { display: inline-flex; }
+}

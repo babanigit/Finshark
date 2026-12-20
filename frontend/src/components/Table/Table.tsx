@@ -1,36 +1,22 @@
-type Props = {
-  config: any;
-  data: any;
-};
+type Column<T> = { label: string; render: (row: T) => React.ReactNode };
+type Props<T> = { config: Column<T>[]; data: T[] };
 
-const Table = ({ config = [], data = [] }: Props) => {
-  const renderedRows = data.map((company: any) => {
-    return (
-      <tr key={company.cik}>
-        {config.map((val: any) => {
-          return <td className="p-3">{val.render(company)}</td>;
-        })}
-      </tr>
-    );
-  });
-  const renderedHeaders = config.map((config: any) => {
-    return (
-      <th
-        className=" border p-4 text-left text-xs font-medium uppercase tracking-wider"
-        key={config.label}
-      >
-        {config.label}
-      </th>
-    );
-  });
-  return (
-    <div className=" border border-gray-500 shadow rounded-lg p-4 sm:p-6 xl:p-8 ">
-      <table className="min-w-full divide-y divide-gray-500 border border-gray-500 m-5">
-        <thead className="bg-gray-400 bg-opacity-50 ">{renderedHeaders}</thead>
-        <tbody className="   "  >{renderedRows}</tbody>
+const Table = <T,>({ config = [], data = [] }: Props<T>) => (
+  <div className="panel table-panel">
+    <p className="table-hint">Scroll horizontally to see more columns.</p>
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Financial statement table">
+      <table className="financial-table">
+        <thead><tr>{config.map((column) => <th scope="col" key={column.label}>{column.label}</th>)}</tr></thead>
+        <tbody>
+          {data.map((row, index) => (
+            <tr key={index}>
+              {config.map((column) => <td key={column.label}>{column.render(row)}</td>)}
+            </tr>
+          ))}
+        </tbody>
       </table>
+      {data.length === 0 && <p className="empty-state">No statement data available.</p>}
     </div>
-  );
-};
-
+  </div>
+);
 export default Table;

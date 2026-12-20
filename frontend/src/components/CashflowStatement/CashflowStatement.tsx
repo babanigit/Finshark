@@ -59,12 +59,12 @@ const CashflowStatement = () => {
       setCashFlowData(result!.data);
     };
     getRatios();
-  }, []);
+  }, [ticker]);
   return cashFlowData ? (
     <Table config={config} data={cashFlowData}></Table>
   ) : (
     <>
-      <Spinner /> hello spinner 2
+      <Spinner />
     </>
   );
 };

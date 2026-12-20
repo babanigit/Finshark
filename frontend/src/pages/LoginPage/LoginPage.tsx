@@ -2,126 +2,40 @@ import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useAuth } from "../../Context/useAuth";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
 
-type LoginFormsInputs = {
-  userName: string;
-  password: string;
-};
-
+type LoginFormsInputs = { userName: string; password: string };
 const validation = Yup.object().shape({
   userName: Yup.string().required("Username is required"),
   password: Yup.string().required("Password is required"),
 });
 
 const LoginPage = () => {
-
-  useEffect(() => {
-    checkStatus();
-  }, []);
-  
-
-  function checkStatus(){
-    fetch("/api/status")
-      .then((response) => response.json())
-      .then((data) => console.log(data))
-      .catch((error) => console.error("Error fetching status:", error));
-  }
-
-  const navigate = useNavigate();
   const { loginUser } = useAuth();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormsInputs>({ resolver: yupResolver(validation) });
-
-  const handleLogin = (form: LoginFormsInputs) => {
-    loginUser(form.userName, form.password);
-  };
+  const { register, handleSubmit, formState: { errors } } =
+    useForm<LoginFormsInputs>({ resolver: yupResolver(validation) });
   return (
-    <section className=" ">
-      <div className="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
-        <div className="w-full rounded-lg shadow dark:border md:mb-20 sm:max-w-md xl:p-0  dark:border-gray-700">
-          <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
-            <h1 className="text-xl font-bold leading-tight tracking-tight  md:text-2xl ">
-              Sign in to your account
-            </h1>
-            <form
-              className="space-y-4 md:space-y-6"
-              onSubmit={handleSubmit(handleLogin)}
-            >
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block mb-2 text-sm font-medium  "
-                >
-                  Username
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  className="border border-gray-300  sm:text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5  dark:placeholder-gray-400  dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                  placeholder="Username"
-                  {...register("userName")}
-                />
-                {errors.userName ? (
-                  <p className="">{errors.userName.message}</p>
-                ) : (
-                  ""
-                )}
-              </div>
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block mb-2 text-sm font-medium  "
-                >
-                  Password
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  placeholder="••••••••"
-                  className=" border border-gray-300  sm:text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5  dark:placeholder-gray-400  dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                  {...register("password")}
-                />
-                {errors.password ? (
-                  <p className="">{errors.password.message}</p>
-                ) : (
-                  ""
-                )}
-              </div>
-              {/* <div className="flex items-center justify-between">
-                <a
-                  href="#"
-                  className="text-sm text-white font-medium text-primary-600 hover:underline dark:text-primary-500"
-                >
-                  Forgot password?
-                </a>
-              </div> */}
-              <button
-                type="submit"
-                className="w-full  bg-lightGreen hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-              >
-                Sign in
-              </button>
-              <p className="text-sm font-light text-gray-500 dark:text-gray-400">
-                Don’t have an account yet?{" "}
-                <a
-                  style={{ cursor: "pointer" }}
-                  onClick={() => navigate("/register")}
-                  className="font-medium text-primary-600 hover:underline dark:text-primary-500"
-                >
-                  Sign up
-                </a>
-              </p>
-            </form>
+    <main className="account-page">
+      <section className="account-card panel">
+        <span className="eyebrow">YOUR ACCOUNT</span>
+        <h1 className="page-heading">Log in</h1>
+        <p className="muted">Access your research workspace and portfolio.</p>
+        <form className="account-form" onSubmit={handleSubmit((form) => loginUser(form.userName, form.password))}>
+          <div>
+            <label htmlFor="username">Username</label>
+            <input id="username" autoComplete="username" placeholder="Username" {...register("userName")} />
+            {errors.userName && <p className="field-error">{errors.userName.message}</p>}
           </div>
-        </div>
-      </div>
-    </section>
+          <div>
+            <label htmlFor="password">Password</label>
+            <input id="password" type="password" autoComplete="current-password" placeholder="Password" {...register("password")} />
+            {errors.password && <p className="field-error">{errors.password.message}</p>}
+          </div>
+          <button className="primary-action" type="submit">Log in</button>
+        </form>
+        <p className="account-footer">New to Finshark? <Link to="/register">Create an account</Link></p>
+      </section>
+    </main>
   );
 };
-
 export default LoginPage;

@@ -27,7 +27,8 @@ const SimpleLineChart = ({ data }: Props) => {
   };
 
   return (
-    <ResponsiveContainer width="99%" height={500}>
+    <div className="panel chart-panel">
+    <ResponsiveContainer width="100%" height="100%">
       <LineChart
         data={sortedData}
         margin={{ top: 20, right: 40, left: 10, bottom: 10 }}
@@ -83,6 +84,7 @@ const SimpleLineChart = ({ data }: Props) => {
         />
       </LineChart>
     </ResponsiveContainer>
+    </div>
   );
 };
 

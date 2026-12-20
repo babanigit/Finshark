@@ -92,14 +92,14 @@ const IncomeStatement = () => {
       setIncomeStatement(result?.data.map(mapIncomeStatement));
     };
     getRatios();
-  }, []);
+  }, [ticker]);
   return (
     <>
       {incomeStatement ? (
         <Table config={configs} data={incomeStatement} />
       ) : (
         <>
-          <Spinner /> hello 4
+          <Spinner />
         </>
       )}
     </>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CompanyBalanceSheet, CompanyKeyMetrics } from "../../company";
+import { CompanyBalanceSheet } from "../../company";
 import { useOutletContext } from "react-router-dom";
 import RatioList from "../RatioList/RatioList";
 import { getBalanceSheet } from "../../api";
@@ -78,7 +78,7 @@ const config = [
   },
 ];
 
-const mapBalanceSheet = (data: any): CompanyKeyMetrics => ({
+const mapBalanceSheet = (data: any): CompanyBalanceSheet => ({
   ...data,
   fillingDate: data.filingDate, // fix naming
   calendarYear: data.calendarYear ?? "", // fallback
@@ -87,7 +87,7 @@ const mapBalanceSheet = (data: any): CompanyKeyMetrics => ({
 
 const BalanceSheet = () => {
   const ticker = useOutletContext<string>();
-  const [companyData, setCompanyData] = useState<CompanyKeyMetrics>();
+  const [companyData, setCompanyData] = useState<CompanyBalanceSheet>();
   useEffect(() => {
     const getCompanyData = async () => {
       const value = await getBalanceSheet(ticker!);
@@ -95,14 +95,14 @@ const BalanceSheet = () => {
       setCompanyData(mapBalanceSheet(value?.data[0]));
     };
     getCompanyData();
-  }, []);
+  }, [ticker]);
   return (
     <>
       {companyData ? (
         <RatioList config={config} data={companyData} />
       ) : (
         <>
-          <Spinner /> hello 1
+          <Spinner />
         </>
       )}
     </>

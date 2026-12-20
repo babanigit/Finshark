@@ -1,93 +1,55 @@
-import { Link } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { CiLight } from "react-icons/ci";
+import { MdDarkMode, MdMenu, MdClose } from "react-icons/md";
 import logo from "./logo2.png";
 import "./Navbar.css";
 import { useAuth } from "../../Context/useAuth";
-
-import { CiLight } from "react-icons/ci";
-import { MdDarkMode } from "react-icons/md";
 import { ThemeDataType } from "../../assets/theme";
-import { useContext, useState } from "react";
 import { SetThemeContext } from "../../App";
 
-interface INavBarProps {
-  theme: ThemeDataType;
-}
+interface INavBarProps { theme: ThemeDataType }
 
 const Navbar = ({ theme }: INavBarProps) => {
   const { isLoggedIn, user, logout } = useAuth();
-
-  const setT = useContext(SetThemeContext);
-  const [currTheme, setCurrTheme] = useState(theme.name);
-
-  function changeTheme() {
-    if (currTheme === "light") {
-      setT("dark");
-      setCurrTheme("dark");
-    } else {
-      setT("light");
-      setCurrTheme("light");
-    }
-  }
+  const setTheme = useContext(SetThemeContext);
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
-    <nav className="  rounded-lg relative container mx-auto p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-20">
-          <Link to="/">
-            <img className=" w-16 rounded-lg " src={logo} alt="" />
-          </Link>
-          <div className="hidden font-bold lg:flex">
-            <Link
-              to="/search"
-              className=" hover:text-darkBlue hover:bg-opacity-50"
-            >
-              Search
-            </Link>
-          </div>
-        </div>
-
-        <div className=" flex gap-8">
+    <header className="site-header">
+      <nav className="page-wrap site-nav" aria-label="Main navigation">
+        <Link to="/" className="brand" aria-label="Finshark home">
+          <img src={logo} alt="" />
+          <span>Finshark</span>
+        </Link>
+        <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
+          <NavLink to="/search" className="nav-link" onClick={() => setOpen(false)}>Search &amp; portfolio</NavLink>
           {isLoggedIn() ? (
-            <div className="hidden lg:flex items-center space-x-6 text-back">
-              <div className="hover:text-darkBlue hover:bg-opacity-50 ">
-                Welcome,
-                {user?.userName}
-              </div>
-              <a
-                onClick={logout}
-                style={{ cursor: "pointer" }}
-                className="px-8 py-3 font-bold rounded bg-blue-400 bg-opacity-50 hover:bg-blue-400 "
-              >
-                Logout
-              </a>
-            </div>
+            <>
+              <span className="nav-user">Hi, {user?.userName}</span>
+              <button className="secondary-action" onClick={() => { logout(); setOpen(false); }}>Log out</button>
+            </>
           ) : (
-            <div className="hidden lg:flex items-center space-x-6 text-back">
-              <Link to="/login" className="hover:text-darkBlue">
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="px-8 py-3 font-bold rounded bg-blue-400 bg-opacity-50 hover:bg-blue-400"
-              >
-                Signup
-              </Link>
-            </div>
+            <>
+              <NavLink to="/login" className="nav-link" onClick={() => setOpen(false)}>Log in</NavLink>
+              <Link to="/register" className="primary-action" onClick={() => setOpen(false)}>Sign up</Link>
+            </>
           )}
-
-          <div className=" grid text-right">
-            <button style={{ color: theme.text }} onClick={changeTheme}>
-              {theme.name === "light" ? (
-                <MdDarkMode size={23} />
-              ) : (
-                <CiLight size={23} />
-              )}
-            </button>
-          </div>
         </div>
-      </div>
-    </nav>
+        <div className="nav-tools">
+          <button className="icon-button" aria-label={theme.name === "light" ? "Switch to dark theme" : "Switch to light theme"}
+            onClick={() => setTheme(theme.name === "light" ? "dark" : "light")}>
+            {theme.name === "light" ? <MdDarkMode size={22} /> : <CiLight size={24} />}
+          </button>
+          <button className="icon-button menu-toggle" aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>
+            {open ? <MdClose size={24} /> : <MdMenu size={24} />}
+          </button>
+        </div>
+      </nav>
+    </header>
   );
 };
-
 export default Navbar;

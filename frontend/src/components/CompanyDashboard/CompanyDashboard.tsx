@@ -1,24 +1,27 @@
-import React from "react";
-import { Outlet } from "react-router-dom";
+import { ReactNode } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 
-interface Props {
-  children: React.ReactNode;
-  ticker: string;
-}
+interface Props { children: ReactNode; ticker: string }
 
-const CompanyDashboard = ({ children, ticker }: Props) => {
-  return (
-    <div className="relative md:ml-64 bg-blueGray-100 w-full">
-      <div className="relative pt-20 pb-32 bg-lightBlue-500">
-        <div className="px-4 md:px-6 mx-auto w-full">
-          <div>
-            <div className="flex flex-wrap">{children}</div>
-            <div className="flex flex-wrap">{<Outlet context={ticker} />}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+const titles: Record<string, string> = {
+  "company-profile": "Key metrics",
+  "income-statement": "Income statement",
+  "balance-sheet": "Balance sheet",
+  "cashflow-statement": "Cash flow statement",
+  "historical-dividend": "Historical dividends",
 };
 
+const CompanyDashboard = ({ children, ticker }: Props) => {
+  const { pathname } = useLocation();
+  const title = titles[pathname.split("/").filter(Boolean).pop() ?? ""];
+  return (
+  <main className="company-content">
+    {children}
+    <section className="company-outlet">
+      {title && <h2 className="section-title">{title}</h2>}
+      <Outlet context={ticker} />
+    </section>
+  </main>
+  );
+};
 export default CompanyDashboard;

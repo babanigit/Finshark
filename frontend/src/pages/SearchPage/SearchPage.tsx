@@ -56,7 +56,6 @@ const SearchPage = () => {
         if (res) {
           toast.success("Stock added to portfolio!");
           getPortfolio();
-          setSearch("");
         }
       })
       .catch((e) => {
@@ -80,20 +79,22 @@ const SearchPage = () => {
 
   const onSearchSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
-    let result;
-    if (search.length !== 0) {
-      result = await searchCompanies(search);
+    if (!search.trim()) {
+      setSearchResult([]);
+      return;
     }
+    setServerError(null);
+    const result = await searchCompanies(search.trim());
     //setServerError(result.data);
     if (typeof result === "string") {
       setServerError(result);
-    } else if (Array.isArray(result!.data)) {
-      if (result!.data.length === 0 && search.length !== 0) {
+    } else if (result && Array.isArray(result.data)) {
+      if (result.data.length === 0 && search.length !== 0) {
         toast.error("Company not found");
       }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const mappedData: CompanySearch[] = result!.data.map((item: any) => ({
+      const mappedData: CompanySearch[] = result.data.map((item: any) => ({
         symbol: item.symbol,
         name: item.name,
         currency: item.currency,
@@ -106,7 +107,7 @@ const SearchPage = () => {
     }
   };
   return (
-    <>
+    <main className="page-wrap search-page">
       <Search
         onSearchSubmit={onSearchSubmit}
         search={search}
@@ -119,12 +120,11 @@ const SearchPage = () => {
       />
       {serverError && <div>Unable to connect to API</div>}
       <ListPortfolio
-        portfolioValues={portfolioValues!}
+        portfolioValues={portfolioValues ?? []}
         onPortfolioDelete={onPortfolioDelete}
       />
 
-      <br />
-    </>
+    </main>
   );
 };
 

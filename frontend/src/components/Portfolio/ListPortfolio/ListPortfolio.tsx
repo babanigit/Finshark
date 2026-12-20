@@ -7,31 +7,16 @@ interface Props {
   onPortfolioDelete: (e: FormEvent<HTMLFormElement>) => void;
 }
 
-const ListPortfolio = ({ portfolioValues = [], onPortfolioDelete }: Props) => {
-  return (
-    <section id="portfolio">
-      <h2 className=" mb-3 mt-3 text-3xl font-semibold text-center md:text-4xl">
-        My Portfolio
-      </h2>
-      <div className="container mx-auto px-4">
-        <div className="flex flex-wrap justify-center gap-4">
-          {portfolioValues.length > 0 ? (
-            portfolioValues.map((portfolioValue) => (
-              <CardPortfolio
-                key={portfolioValue.id} // Make sure to add a key prop
-                portfolioValue={portfolioValue}
-                onPortfolioDelete={onPortfolioDelete}
-              />
-            ))
-          ) : (
-            <h3 className="mb-3 mt-3 text-xl font-semibold text-center md:text-xl">
-              Your portfolio is empty.
-            </h3>
-          )}
-        </div>
+const ListPortfolio = ({ portfolioValues = [], onPortfolioDelete }: Props) => (
+  <section className="portfolio-section" id="portfolio">
+    <h2 className="section-title">My portfolio</h2>
+    {portfolioValues.length ? (
+      <div className="portfolio-grid">
+        {portfolioValues.map((value) => (
+          <CardPortfolio key={value.id} portfolioValue={value} onPortfolioDelete={onPortfolioDelete} />
+        ))}
       </div>
-    </section>
-  );
-};
-
+    ) : <div className="panel empty-state">Your portfolio is empty. Search for a company to add it.</div>}
+  </section>
+);
 export default ListPortfolio;
