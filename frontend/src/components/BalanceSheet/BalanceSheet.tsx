@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFinancialData } from "../../Helpers/useFinancialData";
 import { CompanyBalanceSheet } from "../../company";
 import { useOutletContext } from "react-router-dom";
 import RatioList from "../RatioList/RatioList";
@@ -44,10 +44,10 @@ const config = [
   {
     label: "Total Debt",
     render: (company: CompanyBalanceSheet) =>
-      formatLargeMonetaryNumber(company.otherCurrentLiabilities),
+      formatLargeMonetaryNumber(company.totalDebt),
   },
   {
-    label: <div className="font-bold">Total Liabilites</div>,
+    label: <div className="font-bold">Total Liabilities</div>,
     render: (company: CompanyBalanceSheet) =>
       formatLargeMonetaryNumber(company.totalLiabilities),
   },
@@ -78,35 +78,13 @@ const config = [
   },
 ];
 
-const mapBalanceSheet = (data: any): CompanyBalanceSheet => ({
-  ...data,
-  fillingDate: data.filingDate, // fix naming
-  calendarYear: data.calendarYear ?? "", // fallback
-});
-
-
 const BalanceSheet = () => {
   const ticker = useOutletContext<string>();
-  const [companyData, setCompanyData] = useState<CompanyBalanceSheet>();
-  useEffect(() => {
-    const getCompanyData = async () => {
-      const value = await getBalanceSheet(ticker!);
-      console.log("BalanceSheet getCompanyData value: ", value);
-      setCompanyData(mapBalanceSheet(value?.data[0]));
-    };
-    getCompanyData();
-  }, [ticker]);
-  return (
-    <>
-      {companyData ? (
-        <RatioList config={config} data={companyData} />
-      ) : (
-        <>
-          <Spinner />
-        </>
-      )}
-    </>
-  );
+  const { data, error } = useFinancialData(getBalanceSheet, ticker);
+  if (error) return <p className="panel empty-state" role="alert">{error}</p>;
+  if (!data) return <Spinner />;
+  if (!data.length) return <p className="panel empty-state">No balance sheet available.</p>;
+  return <RatioList config={config} data={data[0]} />;
 };
 
 export default BalanceSheet;

@@ -1,0 +1,10 @@
+[
+  { "symbol": "AAPL", "date": "2024-02-15", "dividend": 0.24 },
+  { "symbol": "AAPL", "date": "2024-05-16", "dividend": 0.25 },
+  { "symbol": "AAPL", "date": "2024-08-15", "dividend": 0.25 },
+  { "symbol": "AAPL", "date": "2024-11-14", "dividend": 0.25 },
+  { "symbol": "AAPL", "date": "2025-02-13", "dividend": 0.25 },
+  { "symbol": "AAPL", "date": "2025-05-15", "dividend": 0.26 },
+  { "symbol": "AAPL", "date": "2025-08-14", "dividend": 0.26 },
+  { "symbol": "AAPL", "date": "2025-11-13", "dividend": 0.26 }
+]

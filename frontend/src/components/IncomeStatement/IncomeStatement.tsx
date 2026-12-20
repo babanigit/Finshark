@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useFinancialData } from "../../Helpers/useFinancialData";
 import { useOutletContext } from "react-router-dom";
 import Table from "../Table/Table";
 import { CompanyIncomeStatement } from "../../company";
@@ -47,7 +47,7 @@ const configs = [
   {
     label: "Net Income Ratio",
     render: (company: CompanyIncomeStatement) =>
-      formatRatio(company.netIncomeRatio),
+      formatRatio((company.revenue ? company.netIncome / company.revenue : 0)),
   },
   {
     label: "Earnings Per Share",
@@ -56,54 +56,31 @@ const configs = [
   {
     label: "Earnings Per Diluted",
     render: (company: CompanyIncomeStatement) =>
-      formatRatio(company.epsdiluted),
+      formatRatio(company.epsDiluted),
   },
   {
     label: "Gross Profit Ratio",
     render: (company: CompanyIncomeStatement) =>
-      formatRatio(company.grossProfitRatio),
+      formatRatio((company.revenue ? company.grossProfit / company.revenue : 0)),
   },
   {
     label: "Opearting Income Ratio",
     render: (company: CompanyIncomeStatement) =>
-      formatRatio(company.operatingIncomeRatio),
+      formatRatio((company.revenue ? company.operatingIncome / company.revenue : 0)),
   },
   {
     label: "Income Before Taxes Ratio",
     render: (company: CompanyIncomeStatement) =>
-      formatRatio(company.incomeBeforeTaxRatio),
+      formatRatio((company.revenue ? company.incomeBeforeTax / company.revenue : 0)),
   },
 ];
 
 const IncomeStatement = () => {
   const ticker = useOutletContext<string>();
-  const [incomeStatement, setIncomeStatement] =
-    useState<CompanyIncomeStatement[]>();
-    
-  useEffect(() => {
-    const getRatios = async () => {
-      const result = await getIncomeStatement(ticker!);
-
-      const mapIncomeStatement = (data: any): CompanyIncomeStatement => ({
-        ...data,
-        filingDate: data.filingDate, // fix naming if needed
-      });
-
-      setIncomeStatement(result?.data.map(mapIncomeStatement));
-    };
-    getRatios();
-  }, [ticker]);
-  return (
-    <>
-      {incomeStatement ? (
-        <Table config={configs} data={incomeStatement} />
-      ) : (
-        <>
-          <Spinner />
-        </>
-      )}
-    </>
-  );
+  const { data, error } = useFinancialData(getIncomeStatement, ticker);
+  if (error) return <p className="panel empty-state" role="alert">{error}</p>;
+  if (!data) return <Spinner />;
+  return <Table config={configs} data={data} />;
 };
 
 export default IncomeStatement;

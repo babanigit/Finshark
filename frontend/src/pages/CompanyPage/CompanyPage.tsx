@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getCompanyProfile } from "../../api";
+import FinancialSource from "../../components/FinancialSource/FinancialSource";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import CompanyDashboard from "../../components/CompanyDashboard/CompanyDashboard";
 import Tile from "../../components/Tile/Tile";
@@ -13,21 +14,29 @@ const CompanyPage = () => {
   const { ticker } = useParams();
   const [company, setCompany] = useState<CompanyProfile2>();
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let current = true;
     setCompany(undefined);
     setLoaded(false);
+    setError("");
     getCompanyProfile(ticker!).then((result) => {
       if (current) {
         setCompany(result?.data[0]);
         setLoaded(true);
       }
-    }).catch(() => { if (current) setLoaded(true); });
+    }).catch((reason: unknown) => {
+      if (current) {
+        setError(reason instanceof Error ? reason.message : "Unable to load company profile.");
+        setLoaded(true);
+      }
+    });
     return () => { current = false; };
   }, [ticker]);
 
   if (!loaded) return <Spinner />;
+  if (error) return <main className="page-wrap empty-state" role="alert">{error}</main>;
   if (!company) return <main className="page-wrap empty-state">Company profile unavailable.</main>;
 
   return (
@@ -35,7 +44,7 @@ const CompanyPage = () => {
       <Sidebar />
       <CompanyDashboard ticker={ticker!}>
         <header className="company-heading">
-          <span className="eyebrow">COMPANY RESEARCH</span>
+          <div className="source-heading"><span className="eyebrow">COMPANY RESEARCH</span><FinancialSource /></div>
           <h1 className="page-heading">{company.companyName}</h1>
           <p className="muted">{ticker} · {company.exchange}</p>
         </header>

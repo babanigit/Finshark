@@ -1,197 +1,51 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Finshark.DTOs.accounts;
-using Finshark.Extensions;
 using Finshark.Interfaces;
-using Finshark.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using Finshark.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Finshark.Controllers
+namespace Finshark.Controllers;
+
+[ApiController]
+public sealed class FmpController(IFMPService service) : ControllerBase
 {
-    [Route("api/fmp")]
-    [ApiController]
-    public class FmpController : Controller
+    private static readonly Dictionary<string, FinancialResource> Resources = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["search"] = FinancialResource.Search, ["searchcompany"] = FinancialResource.Search,
+        ["profile"] = FinancialResource.Profile,
+        ["key-metrics"] = FinancialResource.KeyMetrics, ["getkeymetrics"] = FinancialResource.KeyMetrics,
+        ["getfmp"] = FinancialResource.KeyMetrics,
+        ["income-statement"] = FinancialResource.IncomeStatement, ["incomestatement"] = FinancialResource.IncomeStatement,
+        ["balance-sheet"] = FinancialResource.BalanceSheet, ["balancesheetstatement"] = FinancialResource.BalanceSheet,
+        ["cash-flow"] = FinancialResource.CashFlow, ["cashflowstatement"] = FinancialResource.CashFlow,
+        ["peers"] = FinancialResource.Peers, ["stockpeers"] = FinancialResource.Peers,
+        ["sec-company"] = FinancialResource.SecCompany, ["secfilings"] = FinancialResource.SecCompany,
+        ["price-history"] = FinancialResource.PriceHistory, ["historicalpricefull"] = FinancialResource.PriceHistory,
+        ["dividends"] = FinancialResource.Dividends
+    };
 
-        private readonly IFMPService _fmpService;
+    [HttpGet("/api/financial/source")]
+    public IActionResult Source() => Ok(new { mode = service.Mode });
 
-        public FmpController(IFMPService fMPService)
+    [HttpGet("/api/financial/{resource}")]
+    public Task<IActionResult> Get(string resource, [FromQuery] string? symbol, [FromQuery] string? query,
+        CancellationToken cancellationToken) => Fetch(resource, query ?? symbol, cancellationToken);
+
+    // Keep existing POST routes available to existing clients. Fixture locations are selected by the server.
+    [HttpPost("/api/fmp/{resource}")]
+    public Task<IActionResult> Legacy(string resource, [FromBody] FmpDto body, CancellationToken cancellationToken)
+        => Fetch(resource, body.Symbol, cancellationToken);
+
+    private async Task<IActionResult> Fetch(string resource, string? query, CancellationToken cancellationToken)
+    {
+        if (!Resources.TryGetValue(resource, out var kind)) return NotFound();
+        if (string.IsNullOrWhiteSpace(query) || query.Length > 100) return BadRequest(new { message = "A query or symbol is required." });
+        try
         {
-            _fmpService = fMPService;
+            return Ok(await service.GetDataAsync(kind, query, cancellationToken));
         }
-
-        [HttpGet("testfmp")]
-        public async Task<IActionResult> getTestFmp()
+        catch (FinancialDataException error)
         {
-            return Ok("Testing Route");
+            return StatusCode(error.StatusCode, new { message = error.Message });
         }
-
-        [HttpPost("getfmp")]
-        public async Task<IActionResult> GetFmp([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetFmpBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-
-        [HttpPost("getkeymetrics")]
-        public async Task<IActionResult> GetKeyMetrics([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetKeyMetricsBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("searchcompany")]
-        public async Task<IActionResult> SearchCompany([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetSearchDataBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-
-        [HttpPost("profile")]
-        public async Task<IActionResult> Profile([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetProfileBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("incomestatement")]
-        public async Task<IActionResult> IncomeStatement([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetIncomeStatementBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("balancesheetstatement")]
-        public async Task<IActionResult> BalanceSheetStatement([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetBalanceSheetStatementBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("cashflowstatement")]
-        public async Task<IActionResult> CashFlowStatement([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetCashFlowStatementBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("stockpeers")]
-        public async Task<IActionResult> StockPeers([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetStockPeersBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("secfilings")]
-        public async Task<IActionResult> SecFilings([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetSecFilingsBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
-        [HttpPost("historicalpricefull")]
-        public async Task<IActionResult> HistoricalPriceFull([FromBody] FmpDto fmpDto)
-        {
-            Console.WriteLine($"  {fmpDto.Symbol} ");
-            var data = await _fmpService.GetHistoricalPriceFullBySymbolAsync(fmpDto.Symbol!, fmpDto.Url!);
-            if (data == null)
-            {
-                return BadRequest("Not Found");
-            }
-            else
-            {
-                return Ok(data);
-            }
-
-        }
-
     }
-
 }

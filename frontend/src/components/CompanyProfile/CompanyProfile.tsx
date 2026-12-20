@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFinancialData } from "../../Helpers/useFinancialData";
 import { useOutletContext } from "react-router-dom";
 import { CompanyKeyMetrics } from "../../company";
 import { getKeyMetrics } from "../../api";
@@ -11,102 +11,28 @@ import {
 // import StockComment from "../StockComment/StockComment";
 // import StockComment from "../StockComment/StockComment";
 
+const percentage = (value: number) => Number.isFinite(value) ? `${(value * 100).toFixed(2)}%` : "—";
+
 const tableConfig = [
-  {
-    label: "Market Cap",
-    render: (company: CompanyKeyMetrics) =>
-      formatLargeNonMonetaryNumber(company.marketCap),
-    subTitle: "Total value of all a company's shares of stock",
-  },
-  {
-    label: "Current Ratio",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.currentRatio),
-    subTitle:
-      "Measures the companies ability to pay short term debt obligations",
-  },
-  {
-    label: "Return On Equity",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.returnOnEquity),
-    subTitle:
-      "Return on equity is the measure of a company's net income divided by its shareholder's equity",
-  },
-  {
-    label: "Return On Assets",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.returnOnAssets),
-    subTitle:
-      "Return on assets is the measure of how effective a company is using its assets",
-  },
-  {
-    label: "Free Cashflow Per Share",
-    render: (company: CompanyKeyMetrics) =>
-      formatRatio(company.freeCashFlowToEquity),
-    subTitle:
-      "Return on assets is the measure of how effective a company is using its assets (free cash flow to equaity) ",
-  },
-  {
-    label: "Book Value Per Share TTM",
-    render: (company: CompanyKeyMetrics) =>
-      formatRatio(company.tangibleAssetValue),
-    subTitle:
-      "Book value per share indicates a firm's net asset value (total assets - total liabilities) on per share basis (tangibleAssetValue) ",
-  },
-  {
-    label: "Divdend Yield TTM",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.earningsYield),
-    subTitle:
-      "Shows how much a company pays each year relative to stock price (earningsYield) ",
-  },
-  {
-    label: "Capex Per Share TTM",
-    render: (company: CompanyKeyMetrics) =>
-      formatRatio(company.capexToOperatingCashFlow),
-    subTitle:
-      "Capex is used by a company to aquire, upgrade, and maintain physical assets (capexToOperatingCashFlow) ",
-  },
-  {
-    label: "Graham Number",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.grahamNumber),
-    subTitle:
-      "This is the upperbouind of the price range that a defensive investor should pay for a stock",
-  },
-  {
-    label: "PE Ratio",
-    render: (company: CompanyKeyMetrics) => formatRatio(company.currentRatio),
-    subTitle:
-      "This is the upperbouind of the price range that a defensive investor should pay for a stock (currentRatio) ",
-  },
+  { label: "Market cap", render: (c: CompanyKeyMetrics) => formatLargeNonMonetaryNumber(c.marketCap), subTitle: "Total market value of outstanding shares." },
+  { label: "Enterprise value", render: (c: CompanyKeyMetrics) => formatLargeNonMonetaryNumber(c.enterpriseValue), subTitle: "Value of the business including debt and cash adjustments." },
+  { label: "Current ratio", render: (c: CompanyKeyMetrics) => formatRatio(c.currentRatio), subTitle: "Current assets relative to current liabilities." },
+  { label: "Return on equity", render: (c: CompanyKeyMetrics) => percentage(c.returnOnEquity) },
+  { label: "Return on assets", render: (c: CompanyKeyMetrics) => percentage(c.returnOnAssets) },
+  { label: "Free cash flow to equity", render: (c: CompanyKeyMetrics) => formatLargeNonMonetaryNumber(c.freeCashFlowToEquity) },
+  { label: "Earnings yield", render: (c: CompanyKeyMetrics) => percentage(c.earningsYield) },
+  { label: "Free cash flow yield", render: (c: CompanyKeyMetrics) => percentage(c.freeCashFlowYield) },
+  { label: "Capital expenditure / revenue", render: (c: CompanyKeyMetrics) => percentage(c.capexToRevenue) },
+  { label: "Graham number", render: (c: CompanyKeyMetrics) => formatRatio(c.grahamNumber) },
 ];
 
 const CompanyProfile = () => {
   const ticker = useOutletContext<string>();
-  const [companyData, setCompanyData] = useState<
-    CompanyKeyMetrics | undefined
-  >();
-  useEffect(() => {
-    const getCompanyKeyRatios = async () => {
-      const value = await getKeyMetrics(ticker);
-
-      setCompanyData(value?.data[0]);
-
-    };
-    getCompanyKeyRatios();
-  }, [ticker]);
-  return (
-    <>
-      {companyData ? (
-        <>
-          <RatioList config={tableConfig} data={companyData} />
-          {/* <StockComment stockSymbol={ticker} /> */}
-        </>
-      ) : (
-        <>
-          <Spinner />
-        </>
-      )}
-
-      {/* <div> hello getKeyMetrics</div> */}
-    </>
-  );
+  const { data, error } = useFinancialData(getKeyMetrics, ticker);
+  if (error) return <p className="panel empty-state" role="alert">{error}</p>;
+  if (!data) return <Spinner />;
+  if (!data.length) return <p className="panel empty-state">No key metrics available.</p>;
+  return <RatioList config={tableConfig} data={data[0]} />;
 };
 
 export default CompanyProfile;

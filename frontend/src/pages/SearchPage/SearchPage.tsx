@@ -84,26 +84,13 @@ const SearchPage = () => {
       return;
     }
     setServerError(null);
-    const result = await searchCompanies(search.trim());
-    //setServerError(result.data);
-    if (typeof result === "string") {
-      setServerError(result);
-    } else if (result && Array.isArray(result.data)) {
-      if (result.data.length === 0 && search.length !== 0) {
-        toast.error("Company not found");
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const mappedData: CompanySearch[] = result.data.map((item: any) => ({
-        symbol: item.symbol,
-        name: item.name,
-        currency: item.currency,
-        exchangeShortName: item.exchange, // map here
-        stockExchange: item.exchangeFullName, // map here
-      }));
-
-      console.log("else if hitting");
-      setSearchResult(mappedData);
+    try {
+      const result = await searchCompanies(search.trim());
+      setSearchResult(result.data);
+      if (!result.data.length) setServerError("No companies found.");
+    } catch (error) {
+      setSearchResult([]);
+      setServerError(error instanceof Error ? error.message : "Unable to load search results.");
     }
   };
   return (
@@ -118,7 +105,7 @@ const SearchPage = () => {
         search={search}
         onPortfolioCreate={onPortfolioCreate}
       />
-      {serverError && <div>Unable to connect to API</div>}
+      {serverError && <p className="empty-state" role="status">{serverError}</p>}
       <ListPortfolio
         portfolioValues={portfolioValues ?? []}
         onPortfolioDelete={onPortfolioDelete}

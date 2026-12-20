@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useFinancialData } from "../../Helpers/useFinancialData";
 import { useOutletContext } from "react-router-dom";
 import { CompanyCashFlow } from "../../company";
 import { getCashFlow } from "../../api";
@@ -52,21 +52,10 @@ const config = [
 
 const CashflowStatement = () => {
   const ticker = useOutletContext<string>();
-  const [cashFlowData, setCashFlowData] = useState<CompanyCashFlow[]>();
-  useEffect(() => {
-    const getRatios = async () => {
-      const result = await getCashFlow(ticker);
-      setCashFlowData(result!.data);
-    };
-    getRatios();
-  }, [ticker]);
-  return cashFlowData ? (
-    <Table config={config} data={cashFlowData}></Table>
-  ) : (
-    <>
-      <Spinner />
-    </>
-  );
+  const { data, error } = useFinancialData(getCashFlow, ticker);
+  if (error) return <p className="panel empty-state" role="alert">{error}</p>;
+  if (!data) return <Spinner />;
+  return <Table config={config} data={data} />;
 };
 
 export default CashflowStatement;

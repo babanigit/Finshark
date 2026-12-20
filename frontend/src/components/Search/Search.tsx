@@ -1,4 +1,5 @@
 import { ChangeEvent, SyntheticEvent } from "react";
+import FinancialSource from "../FinancialSource/FinancialSource";
 import { MdSearch } from "react-icons/md";
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 
 const Search = ({ onSearchSubmit, search, handleSearchChange }: Props) => (
   <section className="search-intro panel">
-    <span className="eyebrow">RESEARCH WORKSPACE</span>
+    <div className="source-heading"><span className="eyebrow">RESEARCH WORKSPACE</span><FinancialSource /></div>
     <h1 className="page-heading">Find a company</h1>
     <p className="muted">Search by company name or ticker to explore financials and manage your portfolio.</p>
     <form className="search-form" onSubmit={onSearchSubmit}>

@@ -283,18 +283,43 @@ docker-compose up --build
 
 ---
 
-## 💾 Mock Data & Offline Mode
+## Financial data modes
 
-The application contains local JSON files containing structural company metrics under `frontend/src/jsons/` and `jsons/` on the backend.
+The backend selects the data source using `FinancialData:Mode`. React always calls the same backend endpoints.
 
-- **Frontend Mocking (`frontend/src/api.tsx`):**
-  Frontend API calls are pre-routed to return mocked static JSON profiles (e.g., `profile.json`, `income_statement.json`, `stock_peer.json`). If you have a premium/stable FMP plan, uncomment the `axios.get(...)` lines inside `frontend/src/api.tsx` to query live financial statistics.
+- **Static** (default) reads the bundled files in `jsons/`. The included company fundamentals and search snapshot cover AAPL. Peer and price-history coverage follows the individual files. Dividend examples in `dividends.json` use payment dates and are a small historical sample from [Apple Dividend History](https://investor.apple.com/dividend-history/).
+- **Live** calls the Financial Modeling Prep stable API. Set `FMPKey` to your FMP API key. Endpoint availability depends on your FMP plan.
 
-- **Backend Mocking (`Services/FMPService.cs`):**
-  The FMP service proxy retrieves statement metrics from file paths passed as URLs. To route requests directly to the live FMP web endpoints, update the API execution logic to bypass the `File.ReadAllTextAsync` commands in `FMPService.cs`.
+Set the mode in `appsettings.json`:
+
+```json
+"FinancialData": { "Mode": "Live" }
+```
+
+Or set environment variables before starting the backend:
+
+```sh
+export FinancialData__Mode=Live
+export FMPKey=your_fmp_key
+dotnet run
+```
+
+Use `FinancialData__Mode=Static` to switch back. Restart after changing environment variables. Live errors are reported to the client and do not silently substitute sample data.
+
+### Financial endpoints
+
+`GET /api/financial/source` returns the selected mode.
+
+`GET /api/financial/search?query=Apple`
+
+`GET /api/financial/{resource}?symbol=AAPL`
+
+Resources are `profile`, `key-metrics`, `income-statement`, `balance-sheet`, `cash-flow`, `peers`, `sec-company`, `price-history`, and `dividends`. Responses are arrays. Unknown symbols in static mode return an empty array. Existing `POST /api/fmp/...` routes remain available for older clients and use the symbol from the request body.
+
+The FMP key is configured on the backend. No frontend FMP key is required. For local Vite development, the `/api` proxy targets the backend on port 5222.
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
